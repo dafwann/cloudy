@@ -8,6 +8,7 @@ import 'package:cloudy/models/place.dart';
 import 'package:cloudy/models/weather.dart';
 import 'package:cloudy/screens/detail_screen.dart';
 import 'package:cloudy/screens/home_screen.dart';
+import 'package:cloudy/screens/tentang_screen.dart';
 import 'package:cloudy/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -198,6 +199,33 @@ void main() {
       expect(find.text('Per jam (AQI)'), findsOneWidget);
       expect(find.text('5 hari ke depan'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('TentangScreen 4 sub-halaman tanpa overflow pada $tag', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: TentangScreen()),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Apa itu AQI?'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      for (final chip in ['Kategori', 'Polutan', 'Aplikasi']) {
+        await tester.tap(find.text(chip));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(tester.takeException(), isNull);
+      }
+      expect(find.text('Air Quality App · v1.0'), findsOneWidget);
     });
   }
 }
