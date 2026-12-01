@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../models/air_quality.dart';
 import '../models/city_report.dart';
+import '../models/forecast.dart';
 import '../models/place.dart';
 import '../models/weather.dart';
 
@@ -46,6 +47,41 @@ class ApiService {
     final weather = results[1] as Weather?;
 
     return CityReport(place: place, air: air, weather: weather);
+  }
+
+  /// Mengambil prakiraan AQI per jam dan cuaca 5 hari untuk [place].
+  Future<CityForecast> fetchForecast(Place place) async {
+    final airUri = Uri.https(
+      'air-quality-api.open-meteo.com',
+      '/v1/air-quality',
+      {
+        'latitude': place.latitude.toString(),
+        'longitude': place.longitude.toString(),
+        'timezone': 'auto',
+        'hourly': 'us_aqi',
+        'forecast_days': '1',
+      },
+    );
+
+    final weatherUri = Uri.https(
+      'api.open-meteo.com',
+      '/v1/forecast',
+      {
+        'latitude': place.latitude.toString(),
+        'longitude': place.longitude.toString(),
+        'timezone': 'auto',
+        'hourly': 'temperature_2m,weather_code',
+        'daily':
+            'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+        'forecast_days': '5',
+      },
+    );
+
+    final results = await Future.wait([_getJson(airUri), _getJson(weatherUri)]);
+    return CityForecast.fromJson(
+      airJson: results[0],
+      weatherJson: results[1],
+    );
   }
 
   Future<Place> _geocode(String city) async {
