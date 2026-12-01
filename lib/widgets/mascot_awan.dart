@@ -1,9 +1,10 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../core/motion.dart';
 import '../core/theme.dart';
 
-/// Maskot awan putih berwajah dengan berbagai ekspresi mood.
-class MascotAwan extends StatelessWidget {
+/// Maskot awan putih berwajah dengan animasi idle melayang, berkedip, dan mood dinamis.
+class MascotAwan extends StatefulWidget {
   const MascotAwan({
     super.key,
     this.size = 120,
@@ -16,41 +17,94 @@ class MascotAwan extends StatelessWidget {
   final String mood;
 
   @override
+  State<MascotAwan> createState() => _MascotAwanState();
+}
+
+class _MascotAwanState extends State<MascotAwan>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _idleCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _idleCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 6),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _idleCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: size,
-      height: size * 0.85,
-      child: CustomPaint(
-        painter: _MascotPainter(mood: mood),
+      width: widget.size,
+      height: widget.size * 0.85,
+      child: AnimatedSwitcher(
+        duration: AppMotion.medium,
+        switchInCurve: AppMotion.enterCurve,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) {
+          return FadeTransition(
+            opacity: animation,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.92, end: 1.0).animate(animation),
+              child: child,
+            ),
+          );
+        },
+        child: CustomPaint(
+          key: ValueKey(widget.mood),
+          size: Size(widget.size, widget.size * 0.85),
+          painter: _MascotPainter(
+            mood: widget.mood,
+            animation: _idleCtrl,
+          ),
+        ),
       ),
     );
   }
 }
 
 class _MascotPainter extends CustomPainter {
-  const _MascotPainter({required this.mood});
+  _MascotPainter({
+    required this.mood,
+    required this.animation,
+  }) : super(repaint: animation);
 
   final String mood;
+  final Animation<double> animation;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
+    final t = animation.value;
 
-    // 1. Bayangan elips di bawah awan
+    // Gerak melayang naik-turun ±4 px (siklus 3 detik, kurva sinus)
+    final floatWave = math.sin(t * 4 * math.pi);
+    final dy = floatWave * 4.0;
+    final shadowScale = 1.0 - floatWave * 0.08;
+
+    // 1. Bayangan elips di bawah awan mengecil-membesar mengikuti ketinggian
     canvas.drawOval(
       Rect.fromCenter(
         center: Offset(w * 0.50, h * 0.91),
-        width: w * 0.56,
-        height: h * 0.11,
+        width: w * 0.56 * shadowScale,
+        height: h * 0.11 * shadowScale,
       ),
       Paint()..color = AppColors.ink.withValues(alpha: 0.10),
     );
 
-    // 2. Badan awan (gabungan 3 lingkaran + dasar membulat)
-    final cloudPath = _buildCloudPath(w, h);
+    canvas.save();
+    canvas.translate(0, dy);
 
-    // Outline biru muda #CFE6FB
+    // 2. Badan awan
+    final cloudPath = _buildCloudPath(w, h);
     canvas.drawPath(
       cloudPath,
       Paint()
@@ -59,23 +113,34 @@ class _MascotPainter extends CustomPainter {
         ..strokeWidth = math.max(3.0, w * 0.035)
         ..strokeJoin = StrokeJoin.round,
     );
-    // Isi putih bersih
     canvas.drawPath(cloudPath, Paint()..color = AppColors.white);
 
-    // 3. Lengan melambai untuk mood 'wave'
+    // 3. Lengan melambai bolak-balik untuk mood 'wave'
     if (mood == 'wave') {
-      final armPaint = Paint()
-        ..color = AppColors.white
-        ..strokeWidth = w * 0.085
-        ..strokeCap = StrokeCap.round;
-      final armBorder = Paint()
-        ..color = const Color(0xFFCFE6FB)
-        ..strokeWidth = w * 0.11
-        ..strokeCap = StrokeCap.round;
-      final start = Offset(w * 0.77, h * 0.52);
-      final end = Offset(w * 0.94, h * 0.30);
-      canvas.drawLine(start, end, armBorder);
-      canvas.drawLine(start, end, armPaint);
+      final waveAngle = math.sin(t * 6 * math.pi) * 0.25;
+      final pivot = Offset(w * 0.77, h * 0.52);
+      final armLen = w * 0.26;
+      final baseAngle = -0.82 + waveAngle;
+      final end = Offset(
+        pivot.dx + armLen * math.cos(baseAngle),
+        pivot.dy + armLen * math.sin(baseAngle),
+      );
+      canvas.drawLine(
+        pivot,
+        end,
+        Paint()
+          ..color = const Color(0xFFCFE6FB)
+          ..strokeWidth = w * 0.11
+          ..strokeCap = StrokeCap.round,
+      );
+      canvas.drawLine(
+        pivot,
+        end,
+        Paint()
+          ..color = AppColors.white
+          ..strokeWidth = w * 0.085
+          ..strokeCap = StrokeCap.round,
+      );
     }
 
     // 4. Pipi pink transparan
@@ -84,12 +149,9 @@ class _MascotPainter extends CustomPainter {
     canvas.drawCircle(Offset(w * 0.31, h * 0.59), w * 0.048, cheekPaint);
     canvas.drawCircle(Offset(w * 0.69, h * 0.59), w * 0.048, cheekPaint);
 
-    // 5. Mata
-    final featurePaint = Paint()
-      ..color = AppColors.ink
-      ..style = PaintingStyle.fill;
-
-    if (mood == 'sleep') {
+    // 5. Mata (berkedip singkat tiap beberapa detik)
+    final isBlinking = (t > 0.46 && t < 0.49) || (t > 0.95 && t < 0.98);
+    if (mood == 'sleep' || isBlinking) {
       final closedEye = Paint()
         ..color = AppColors.ink
         ..style = PaintingStyle.stroke
@@ -118,8 +180,9 @@ class _MascotPainter extends CustomPainter {
         closedEye,
       );
     } else {
-      canvas.drawCircle(Offset(w * 0.39, h * 0.50), w * 0.032, featurePaint);
-      canvas.drawCircle(Offset(w * 0.61, h * 0.50), w * 0.032, featurePaint);
+      final eyePaint = Paint()..color = AppColors.ink;
+      canvas.drawCircle(Offset(w * 0.39, h * 0.50), w * 0.032, eyePaint);
+      canvas.drawCircle(Offset(w * 0.61, h * 0.50), w * 0.032, eyePaint);
     }
 
     // 6. Mulut / masker / air mata / Zzz sesuai mood
@@ -144,11 +207,14 @@ class _MascotPainter extends CustomPainter {
           false,
           mouthStroke,
         );
-        // Air mata biru di bawah mata kiri
+        // Air mata menetes pelan berulang
+        final dropCycle = (t * 2.0) % 1.0;
+        final dropY = h * 0.57 + Curves.easeInQuad.transform(dropCycle) * h * 0.14;
+        final dropAlpha = 1.0 - Curves.easeInCubic.transform(dropCycle);
         canvas.drawCircle(
-          Offset(w * 0.37, h * 0.59),
+          Offset(w * 0.37, dropY),
           w * 0.024,
-          Paint()..color = AppColors.blue,
+          Paint()..color = AppColors.blue.withValues(alpha: dropAlpha),
         );
       case 'sleep':
         canvas.drawCircle(
@@ -156,7 +222,7 @@ class _MascotPainter extends CustomPainter {
           w * 0.026,
           mouthStroke,
         );
-        _drawSleepZ(canvas, w, h);
+        _drawSleepZ(canvas, w, h, t);
       case 'wave':
       case 'happy':
       default:
@@ -172,6 +238,8 @@ class _MascotPainter extends CustomPainter {
           mouthStroke,
         );
     }
+
+    canvas.restore();
   }
 
   Path _buildCloudPath(double w, double h) {
@@ -251,24 +319,27 @@ class _MascotPainter extends CustomPainter {
     );
   }
 
-  void _drawSleepZ(Canvas canvas, double w, double h) {
-    void paintChar(String text, Offset offset, double fontSize) {
+  void _drawSleepZ(Canvas canvas, double w, double h, double t) {
+    void paintChar(String text, Offset baseOffset, double fontSize, double phaseShift) {
+      final p = (t * 2.0 + phaseShift) % 1.0;
+      final eased = Curves.easeOutCubic.transform(p);
+      final alpha = (1.0 - p).clamp(0.0, 1.0);
       final tp = TextPainter(
         text: TextSpan(
           text: text,
           style: TextStyle(
-            color: AppColors.blue,
+            color: AppColors.blue.withValues(alpha: alpha),
             fontSize: fontSize,
             fontWeight: FontWeight.w800,
           ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      tp.paint(canvas, offset);
+      tp.paint(canvas, baseOffset + Offset(eased * 4, -eased * h * 0.16));
     }
 
-    paintChar('z', Offset(w * 0.77, h * 0.20), w * 0.11);
-    paintChar('Z', Offset(w * 0.87, h * 0.04), w * 0.15);
+    paintChar('z', Offset(w * 0.77, h * 0.24), w * 0.11, 0.0);
+    paintChar('Z', Offset(w * 0.86, h * 0.12), w * 0.15, 0.45);
   }
 
   @override

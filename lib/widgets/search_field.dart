@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import '../core/motion.dart';
 import '../core/theme.dart';
 
-/// Kolom pencarian nama kota dengan tombol "Cari" di sebelah kanan.
-class AppSearchField extends StatelessWidget {
+/// Kolom pencarian nama kota dengan transisi fokus dan efek tekan pada tombol Cari.
+class AppSearchField extends StatefulWidget {
   const AppSearchField({
     super.key,
     required this.controller,
@@ -15,22 +16,56 @@ class AppSearchField extends StatelessWidget {
   final bool enabled;
 
   @override
+  State<AppSearchField> createState() => _AppSearchFieldState();
+}
+
+class _AppSearchFieldState extends State<AppSearchField> {
+  final _focusNode = FocusNode();
+  bool _focused = false;
+  bool _pressed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_handleFocusChange);
+  }
+
+  void _handleFocusChange() {
+    if (_focused != _focusNode.hasFocus) {
+      setState(() => _focused = _focusNode.hasFocus);
+    }
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_handleFocusChange);
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Row(
       children: [
         Expanded(
-          child: Container(
+          child: AnimatedContainer(
+            duration: AppMotion.fast,
+            curve: AppMotion.enterCurve,
             height: 50,
             decoration: BoxDecoration(
               color: AppColors.white,
               borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: AppColors.line, width: 1.5),
+              border: Border.all(
+                color: _focused ? AppColors.primary : AppColors.line,
+                width: _focused ? 2.0 : 1.5,
+              ),
             ),
             child: TextField(
-              controller: controller,
-              enabled: enabled,
+              controller: widget.controller,
+              focusNode: _focusNode,
+              enabled: widget.enabled,
               textInputAction: TextInputAction.search,
-              onSubmitted: (_) => onSubmit(),
+              onSubmitted: (_) => widget.onSubmit(),
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
@@ -56,25 +91,38 @@ class AppSearchField extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        SizedBox(
-          width: 72,
-          height: 50,
-          child: ElevatedButton(
-            onPressed: enabled ? onSubmit : null,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
-              elevation: 0,
-              padding: EdgeInsets.zero,
-              shape: RoundedRectangleBorder(
+        GestureDetector(
+          onTapDown: widget.enabled
+              ? (_) => setState(() => _pressed = true)
+              : null,
+          onTapUp: widget.enabled
+              ? (_) {
+                  setState(() => _pressed = false);
+                  widget.onSubmit();
+                }
+              : null,
+          onTapCancel: () => setState(() => _pressed = false),
+          child: AnimatedScale(
+            scale: _pressed ? 0.95 : 1.0,
+            duration: AppMotion.fast,
+            curve: AppMotion.bounceCurve,
+            child: Container(
+              width: 72,
+              height: 50,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: widget.enabled
+                    ? AppColors.primary
+                    : AppColors.primary.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(26),
               ),
-            ),
-            child: const Text(
-              'Cari',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
+              child: const Text(
+                'Cari',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.white,
+                ),
               ),
             ),
           ),

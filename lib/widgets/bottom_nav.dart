@@ -1,8 +1,10 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../core/motion.dart';
 import '../core/theme.dart';
 
-/// Navigasi bawah melayang berbentuk pill gelap dengan 3 tab utama.
-class AppBottomNav extends StatelessWidget {
+/// Navigasi bawah melayang dengan pill putih yang meluncur halus antar tab.
+class AppBottomNav extends StatefulWidget {
   const AppBottomNav({
     super.key,
     required this.index,
@@ -11,6 +13,13 @@ class AppBottomNav extends StatelessWidget {
 
   final int index;
   final ValueChanged<int> onTap;
+
+  @override
+  State<AppBottomNav> createState() => _AppBottomNavState();
+}
+
+class _AppBottomNavState extends State<AppBottomNav> {
+  int? _pressedIndex;
 
   static const _items = [
     (icon: Icons.home_outlined, label: 'Home'),
@@ -35,54 +44,107 @@ class AppBottomNav extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: List.generate(_items.length, (i) {
-          final item = _items[i];
-          final active = i == index;
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final pillWidth = math.min(130.0, constraints.maxWidth * 0.40);
+          final alignmentX = -1.0 + widget.index * 1.0;
 
-          return GestureDetector(
-            onTap: () => onTap(i),
-            behavior: HitTestBehavior.opaque,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              width: active ? 130 : 56,
-              height: 44,
-              decoration: BoxDecoration(
-                color: active ? AppColors.white : Colors.transparent,
-                borderRadius: BorderRadius.circular(22),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    item.icon,
-                    size: 22,
-                    color: active
-                        ? AppColors.primary
-                        : const Color(0xFF8FB3DA),
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              // Pill putih meluncur horizontal ke tab aktif
+              AnimatedAlign(
+                alignment: Alignment(alignmentX, 0),
+                duration: AppMotion.medium,
+                curve: AppMotion.enterCurve,
+                child: Container(
+                  width: pillWidth,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(22),
                   ),
-                  if (active) ...[
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        item.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.ink,
+                ),
+              ),
+              Row(
+                children: List.generate(_items.length, (i) {
+                  final item = _items[i];
+                  final active = i == widget.index;
+                  final pressed = i == _pressedIndex;
+
+                  return Expanded(
+                    child: GestureDetector(
+                      onTapDown: (_) => setState(() => _pressedIndex = i),
+                      onTapUp: (_) {
+                        setState(() => _pressedIndex = null);
+                        widget.onTap(i);
+                      },
+                      onTapCancel: () => setState(() => _pressedIndex = null),
+                      behavior: HitTestBehavior.opaque,
+                      child: AnimatedScale(
+                        scale: pressed ? 0.94 : 1.0,
+                        duration: AppMotion.fast,
+                        curve: AppMotion.bounceCurve,
+                        child: SizedBox(
+                          height: 44,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              AnimatedScale(
+                                scale: active ? 1.1 : 1.0,
+                                duration: AppMotion.medium,
+                                curve: AppMotion.enterCurve,
+                                child: Icon(
+                                  item.icon,
+                                  size: 21,
+                                  color: active
+                                      ? AppColors.primary
+                                      : const Color(0xFF8FB3DA),
+                                ),
+                              ),
+                              AnimatedSwitcher(
+                                duration: AppMotion.fast,
+                                switchInCurve: AppMotion.enterCurve,
+                                transitionBuilder: (child, anim) {
+                                  return FadeTransition(
+                                    opacity: anim,
+                                    child: SlideTransition(
+                                      position: Tween<Offset>(
+                                        begin: const Offset(0.15, 0),
+                                        end: Offset.zero,
+                                      ).animate(anim),
+                                      child: child,
+                                    ),
+                                  );
+                                },
+                                child: active
+                                    ? Padding(
+                                        key: ValueKey('label_$i'),
+                                        padding: const EdgeInsets.only(left: 7),
+                                        child: Text(
+                                          item.label,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.ink,
+                                          ),
+                                        ),
+                                      )
+                                    : const SizedBox.shrink(),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ],
-                ],
+                  );
+                }),
               ),
-            ),
+            ],
           );
-        }),
+        },
       ),
     );
   }
