@@ -19,24 +19,33 @@ class GaugeAqi extends StatefulWidget {
 }
 
 class _GaugeAqiState extends State<GaugeAqi>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
+    with TickerProviderStateMixin {
+  late final AnimationController _needleCtrl;
+  late final AnimationController _arcCtrl;
   late Animation<double> _needleAnim;
-  late Animation<double> _sweepAnim;
+  late Animation<double> _arcAnim;
 
   double _currentValue = 0;
 
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(
+    _needleCtrl = AnimationController(
       vsync: this,
       duration: AppMotion.gauge,
     );
+    _arcCtrl = AnimationController(
+      vsync: this,
+      duration: AppMotion.slow,
+    );
+    _arcAnim = Tween<double>(begin: 0, end: 300).animate(
+      CurvedAnimation(parent: _arcCtrl, curve: AppMotion.enterCurve),
+    );
 
     final target = widget.aqi.clamp(0, 300).toDouble();
-    _setupAnimations(from: 0, to: target);
-    _ctrl.forward();
+    _setupNeedle(from: 0, to: target);
+    _arcCtrl.forward();
+    _needleCtrl.forward();
   }
 
   @override
@@ -45,20 +54,17 @@ class _GaugeAqiState extends State<GaugeAqi>
     if (oldWidget.aqi != widget.aqi) {
       final from = _currentValue;
       final target = widget.aqi.clamp(0, 300).toDouble();
-      _setupAnimations(from: from, to: target);
-      _ctrl.forward(from: 0);
+      _setupNeedle(from: from, to: target);
+      _needleCtrl.forward(from: 0);
     }
   }
 
-  void _setupAnimations({required double from, required double to}) {
+  void _setupNeedle({required double from, required double to}) {
     _needleAnim = Tween<double>(begin: from, end: to).animate(
-      CurvedAnimation(parent: _ctrl, curve: AppMotion.bounceCurve),
+      CurvedAnimation(parent: _needleCtrl, curve: AppMotion.bounceCurve),
     );
-    _sweepAnim = Tween<double>(begin: from, end: to).animate(
-      CurvedAnimation(parent: _ctrl, curve: AppMotion.enterCurve),
-    );
-    _ctrl.removeListener(_trackValue);
-    _ctrl.addListener(_trackValue);
+    _needleCtrl.removeListener(_trackValue);
+    _needleCtrl.addListener(_trackValue);
   }
 
   void _trackValue() {
@@ -67,8 +73,9 @@ class _GaugeAqiState extends State<GaugeAqi>
 
   @override
   void dispose() {
-    _ctrl.removeListener(_trackValue);
-    _ctrl.dispose();
+    _needleCtrl.removeListener(_trackValue);
+    _needleCtrl.dispose();
+    _arcCtrl.dispose();
     super.dispose();
   }
 
@@ -85,7 +92,7 @@ class _GaugeAqiState extends State<GaugeAqi>
             child: CustomPaint(
               painter: _GaugePainter(
                 needleAnim: _needleAnim,
-                sweepAnim: _sweepAnim,
+                arcAnim: _arcAnim,
                 radius: widget.radius,
               ),
             ),
@@ -123,12 +130,12 @@ class _GaugeAqiState extends State<GaugeAqi>
 class _GaugePainter extends CustomPainter {
   _GaugePainter({
     required this.needleAnim,
-    required this.sweepAnim,
+    required this.arcAnim,
     required this.radius,
-  }) : super(repaint: Listenable.merge([needleAnim, sweepAnim]));
+  }) : super(repaint: Listenable.merge([needleAnim, arcAnim]));
 
   final Animation<double> needleAnim;
-  final Animation<double> sweepAnim;
+  final Animation<double> arcAnim;
   final double radius;
 
   @override
@@ -137,20 +144,7 @@ class _GaugePainter extends CustomPainter {
     final center = Offset(size.width / 2, radius + 6);
     final arcRect = Rect.fromCircle(center: center, radius: radius);
 
-    // Track latar belakang halus
-    canvas.drawArc(
-      arcRect,
-      math.pi,
-      math.pi,
-      false,
-      Paint()
-        ..color = AppColors.soft
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth
-        ..strokeCap = StrokeCap.butt,
-    );
-
-    // 5 segmen warna tergambar bertahap hingga nilai sweepAnim
+    // 5 segmen warna penuh: 0-50, 50-100, 100-150, 150-200, 200-300
     const segments = [
       (0.0, 50.0, AppColors.aqiGood),
       (50.0, 100.0, AppColors.aqiModerate),
@@ -159,7 +153,7 @@ class _GaugePainter extends CustomPainter {
       (200.0, 300.0, AppColors.aqiVeryUnhealthy),
     ];
 
-    final maxDrawn = sweepAnim.value.clamp(0.0, 300.0);
+    final maxDrawn = arcAnim.value.clamp(0.0, 300.0);
     for (final seg in segments) {
       if (maxDrawn <= seg.$1) break;
       final segEnd = math.min(maxDrawn, seg.$2);

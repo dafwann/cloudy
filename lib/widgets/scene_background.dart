@@ -400,68 +400,68 @@ class _ScenePainter extends CustomPainter {
   }
 
   void _drawMountains(Canvas canvas, Size size) {
-    // Gunung belakang dengan punggung melengkung halus (Bezier)
+    // Gunung belakang dengan punggung melengkung halus (lebih rendah agar teks hero kontras)
     final backMountain = Path()
       ..moveTo(0, size.height)
-      ..lineTo(0, size.height * 0.74)
+      ..lineTo(0, size.height * 0.78)
       ..quadraticBezierTo(
         size.width * 0.16,
-        size.height * 0.48,
+        size.height * 0.58,
         size.width * 0.30,
-        size.height * 0.64,
-      )
-      ..quadraticBezierTo(
-        size.width * 0.40,
         size.height * 0.72,
-        size.width * 0.54,
-        size.height * 0.50,
       )
       ..quadraticBezierTo(
-        size.width * 0.68,
-        size.height * 0.38,
-        size.width * 0.80,
+        size.width * 0.42,
+        size.height * 0.78,
+        size.width * 0.54,
         size.height * 0.60,
       )
       ..quadraticBezierTo(
+        size.width * 0.68,
+        size.height * 0.50,
+        size.width * 0.80,
+        size.height * 0.68,
+      )
+      ..quadraticBezierTo(
         size.width * 0.90,
-        size.height * 0.66,
+        size.height * 0.74,
         size.width,
-        size.height * 0.56,
+        size.height * 0.64,
       )
       ..lineTo(size.width, size.height)
       ..close();
     canvas.drawPath(
       backMountain,
-      Paint()..color = const Color(0xFF5F9FE6).withValues(alpha: 0.55),
+      Paint()..color = const Color(0xFF5F9FE6).withValues(alpha: 0.48),
     );
 
     // Gunung depan dengan puncak membulat lembut
     final frontMountain = Path()
       ..moveTo(0, size.height)
-      ..lineTo(0, size.height * 0.82)
+      ..lineTo(0, size.height * 0.85)
       ..quadraticBezierTo(
         size.width * 0.22,
-        size.height * 0.60,
+        size.height * 0.68,
         size.width * 0.40,
-        size.height * 0.74,
+        size.height * 0.80,
       )
       ..quadraticBezierTo(
         size.width * 0.50,
-        size.height * 0.80,
+        size.height * 0.85,
         size.width * 0.68,
-        size.height * 0.60,
+        size.height * 0.68,
       )
       ..quadraticBezierTo(
         size.width * 0.82,
-        size.height * 0.54,
+        size.height * 0.62,
         size.width,
-        size.height * 0.76,
+        size.height * 0.80,
       )
       ..lineTo(size.width, size.height)
       ..close();
     canvas.drawPath(
       frontMountain,
-      Paint()..color = const Color(0xFF2F78D6).withValues(alpha: 0.85),
+      Paint()..color = const Color(0xFF2F78D6).withValues(alpha: 0.72),
     );
   }
 

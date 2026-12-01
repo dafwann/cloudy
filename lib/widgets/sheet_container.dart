@@ -9,11 +9,13 @@ class SheetContainer extends StatefulWidget {
     required this.child,
     this.padding = const EdgeInsets.fromLTRB(20, 12, 20, 24),
     this.animate = false,
+    this.expand = false,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final bool animate;
+  final bool expand;
 
   @override
   State<SheetContainer> createState() => _SheetContainerState();
@@ -62,7 +64,7 @@ class _SheetContainerState extends State<SheetContainer>
         borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
         children: [
           Container(
             width: 40,
@@ -73,7 +75,7 @@ class _SheetContainerState extends State<SheetContainer>
             ),
           ),
           const SizedBox(height: 16),
-          widget.child,
+          if (widget.expand) Expanded(child: widget.child) else widget.child,
         ],
       ),
     );

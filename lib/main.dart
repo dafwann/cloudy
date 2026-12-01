@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'core/theme.dart';
-import 'widgets/widget_gallery.dart';
+import 'screens/splash_screen.dart';
 
 void main() {
   runApp(const CloudyApp());
@@ -16,7 +16,7 @@ class CloudyApp extends StatelessWidget {
       title: 'Cloudy',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const WidgetGallery(),
+      home: const SplashScreen(),
     );
   }
 }
