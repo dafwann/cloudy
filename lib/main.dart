@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'core/theme.dart';
+import 'widgets/widget_gallery.dart';
 
 void main() {
   runApp(const CloudyApp());
@@ -15,11 +16,7 @@ class CloudyApp extends StatelessWidget {
       title: 'Cloudy',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const Scaffold(
-        body: Center(
-          child: Text('Cloudy'),
-        ),
-      ),
+      home: const WidgetGallery(),
     );
   }
 }
