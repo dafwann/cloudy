@@ -1,4 +1,4 @@
-# Cloudy · Air Quality App
+# Cloudy 🌥️ · Air Quality App
 
 Aplikasi Android berbasis Flutter untuk memantau indeks kualitas udara (**US AQI**), rincian polutan, kondisi cuaca terkini, serta prakiraan per jam dan 5 hari ke depan. Seluruh ilustrasi pemandangan dan maskot **Awan** digambar langsung menggunakan `CustomPainter` tanpa aset gambar eksternal.
 
