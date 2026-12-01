@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../core/motion.dart';
 import '../core/theme.dart';
@@ -46,20 +45,20 @@ class _AppBottomNavState extends State<AppBottomNav> {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final pillWidth = math.min(130.0, constraints.maxWidth * 0.40);
-          final alignmentX = -1.0 + widget.index * 1.0;
+          final slotWidth = constraints.maxWidth / _items.length;
 
           return Stack(
             alignment: Alignment.center,
             children: [
-              // Pill putih meluncur horizontal ke tab aktif
-              AnimatedAlign(
-                alignment: Alignment(alignmentX, 0),
+              // Pill putih meluncur tepat ke slot tab aktif tanpa menggeser ikon lain
+              AnimatedPositioned(
                 duration: AppMotion.medium,
                 curve: AppMotion.enterCurve,
+                left: widget.index * slotWidth,
+                top: 8,
+                bottom: 8,
+                width: slotWidth,
                 child: Container(
-                  width: pillWidth,
-                  height: 44,
                   decoration: BoxDecoration(
                     color: AppColors.white,
                     borderRadius: BorderRadius.circular(22),
@@ -91,44 +90,47 @@ class _AppBottomNavState extends State<AppBottomNav> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               AnimatedScale(
-                                scale: active ? 1.1 : 1.0,
+                                scale: active ? 1.08 : 1.0,
                                 duration: AppMotion.medium,
                                 curve: AppMotion.enterCurve,
-                                child: Icon(
-                                  item.icon,
-                                  size: 21,
-                                  color: active
-                                      ? AppColors.primary
-                                      : const Color(0xFF8FB3DA),
+                                child: TweenAnimationBuilder<Color?>(
+                                  tween: ColorTween(
+                                    end: active
+                                        ? AppColors.primary
+                                        : const Color(0xFF8FB3DA),
+                                  ),
+                                  duration: AppMotion.medium,
+                                  curve: AppMotion.enterCurve,
+                                  builder: (context, color, _) {
+                                    return Icon(
+                                      item.icon,
+                                      size: 20,
+                                      color: color,
+                                    );
+                                  },
                                 ),
                               ),
-                              AnimatedSwitcher(
-                                duration: AppMotion.fast,
-                                switchInCurve: AppMotion.enterCurve,
-                                transitionBuilder: (child, anim) {
-                                  return FadeTransition(
-                                    opacity: anim,
-                                    child: SlideTransition(
-                                      position: Tween<Offset>(
-                                        begin: const Offset(0.15, 0),
-                                        end: Offset.zero,
-                                      ).animate(anim),
-                                      child: child,
-                                    ),
-                                  );
-                                },
+                              // AnimatedSize membuat ikon bergeser halus saat label muncul/hilang
+                              AnimatedSize(
+                                duration: AppMotion.medium,
+                                curve: AppMotion.enterCurve,
+                                alignment: Alignment.centerLeft,
                                 child: active
                                     ? Padding(
-                                        key: ValueKey('label_$i'),
-                                        padding: const EdgeInsets.only(left: 7),
-                                        child: Text(
-                                          item.label,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontSize: 13.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: AppColors.ink,
+                                        padding: const EdgeInsets.only(left: 6),
+                                        child: AnimatedOpacity(
+                                          opacity: active ? 1.0 : 0.0,
+                                          duration: AppMotion.fast,
+                                          curve: AppMotion.enterCurve,
+                                          child: Text(
+                                            item.label,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.ink,
+                                            ),
                                           ),
                                         ),
                                       )

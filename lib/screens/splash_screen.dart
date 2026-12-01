@@ -69,8 +69,9 @@ class _SplashScreenState extends State<SplashScreen>
                 const Text(
                   'Cloudy',
                   style: TextStyle(
+                    fontFamily: AppFonts.display,
                     fontSize: 52,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w800,
                     letterSpacing: -0.5,
                     color: AppColors.white,
                     height: 1.05,

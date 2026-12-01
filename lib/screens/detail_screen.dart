@@ -144,9 +144,10 @@ class _DetailScreenState extends State<DetailScreen> {
                       Text(
                         '${air.aqi}',
                         style: TextStyle(
-                          fontSize: isCompact ? 50 : 62,
-                          fontWeight: FontWeight.w800,
-                          height: 1.0,
+                          fontFamily: AppFonts.number,
+                          fontSize: isCompact ? 56 : 68,
+                          fontWeight: FontWeight.w700,
+                          height: 0.96,
                           color: AppColors.ink,
                         ),
                       ),
@@ -441,6 +442,14 @@ class _DetailScreenState extends State<DetailScreen> {
                   color: AppColors.ink,
                 ),
               ),
+              const SizedBox(height: 2),
+              const Text(
+                'Prakiraan indeks US AQI (lingkaran) & suhu (°C) 5 jam ke depan',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppColors.muted,
+                ),
+              ),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -455,20 +464,42 @@ class _DetailScreenState extends State<DetailScreen> {
             ],
 
             if (hourlySeven.length >= 2) ...[
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               Container(
-                padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
                 decoration: BoxDecoration(
                   color: AppColors.white,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: AppColors.line, width: 1.2),
                 ),
-                child: SizedBox(
-                  height: 112,
-                  width: double.infinity,
-                  child: CustomPaint(
-                    painter: _TempCurvePainter(items: hourlySeven),
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Grafik Suhu 7 Jam Ke Depan (°C)',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    const Text(
+                      'Tren perubahan suhu udara per jam',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 112,
+                      width: double.infinity,
+                      child: CustomPaint(
+                        painter: _TempCurvePainter(items: hourlySeven),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -481,6 +512,14 @@ class _DetailScreenState extends State<DetailScreen> {
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: AppColors.ink,
+                ),
+              ),
+              const SizedBox(height: 2),
+              const Text(
+                'Kondisi cuaca, peluang hujan (%), serta suhu min–maks (°C)',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppColors.muted,
                 ),
               ),
               const SizedBox(height: 12),

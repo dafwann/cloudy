@@ -59,7 +59,7 @@ class ApiService {
         'longitude': place.longitude.toString(),
         'timezone': 'auto',
         'hourly': 'us_aqi',
-        'forecast_days': '1',
+        'forecast_days': '2',
       },
     );
 

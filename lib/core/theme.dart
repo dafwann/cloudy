@@ -1,5 +1,14 @@
 import 'package:flutter/material.dart';
 
+/// Nama keluarga font yang dibundel di assets/fonts/.
+class AppFonts {
+  AppFonts._();
+
+  static const String body = 'PlusJakartaSans';
+  static const String display = 'Poppins';
+  static const String number = 'BarlowCondensed';
+}
+
 /// Palet warna utama Cloudy dan warna kategori US AQI.
 class AppColors {
   AppColors._();
@@ -25,13 +34,14 @@ class AppColors {
   static const Color aqiHazardous = Color(0xFF7A1F2B);
 }
 
-/// Tema Material 3 untuk aplikasi Cloudy.
+/// Tema Material 3 untuk aplikasi Cloudy dengan kombinasi Poppins & Plus Jakarta Sans.
 class AppTheme {
   AppTheme._();
 
   static ThemeData get light {
     final base = ThemeData(
       useMaterial3: true,
+      fontFamily: AppFonts.body,
       colorSchemeSeed: AppColors.primary,
       scaffoldBackgroundColor: AppColors.white,
     );
@@ -39,44 +49,77 @@ class AppTheme {
     return base.copyWith(
       textTheme: base.textTheme.copyWith(
         displayLarge: const TextStyle(
+          fontFamily: AppFonts.display,
           fontWeight: FontWeight.w800,
+          letterSpacing: -1.0,
           color: AppColors.ink,
         ),
         displayMedium: const TextStyle(
-          fontWeight: FontWeight.w800,
+          fontFamily: AppFonts.display,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.5,
           color: AppColors.ink,
         ),
         displaySmall: const TextStyle(
+          fontFamily: AppFonts.display,
           fontWeight: FontWeight.w700,
+          letterSpacing: -0.3,
           color: AppColors.ink,
         ),
         headlineLarge: const TextStyle(
-          fontWeight: FontWeight.w800,
+          fontFamily: AppFonts.display,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.3,
           color: AppColors.ink,
         ),
         headlineMedium: const TextStyle(
+          fontFamily: AppFonts.display,
           fontWeight: FontWeight.w700,
+          letterSpacing: -0.2,
           color: AppColors.ink,
         ),
         headlineSmall: const TextStyle(
-          fontWeight: FontWeight.w700,
+          fontFamily: AppFonts.display,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.1,
           color: AppColors.ink,
         ),
         titleLarge: const TextStyle(
+          fontFamily: AppFonts.display,
           fontWeight: FontWeight.w700,
+          letterSpacing: 0.0,
           color: AppColors.ink,
         ),
         titleMedium: const TextStyle(
+          fontFamily: AppFonts.body,
           fontWeight: FontWeight.w600,
+          letterSpacing: 0.1,
           color: AppColors.ink,
         ),
         titleSmall: const TextStyle(
+          fontFamily: AppFonts.body,
           fontWeight: FontWeight.w600,
+          letterSpacing: 0.1,
           color: AppColors.ink,
         ),
-        bodyLarge: const TextStyle(color: AppColors.ink),
-        bodyMedium: const TextStyle(color: AppColors.ink),
-        bodySmall: const TextStyle(color: AppColors.muted),
+        bodyLarge: const TextStyle(
+          fontFamily: AppFonts.body,
+          fontWeight: FontWeight.w400,
+          letterSpacing: 0.1,
+          color: AppColors.ink,
+        ),
+        bodyMedium: const TextStyle(
+          fontFamily: AppFonts.body,
+          fontWeight: FontWeight.w400,
+          letterSpacing: 0.1,
+          color: AppColors.ink,
+        ),
+        bodySmall: const TextStyle(
+          fontFamily: AppFonts.body,
+          fontWeight: FontWeight.w400,
+          letterSpacing: 0.15,
+          color: AppColors.muted,
+        ),
       ),
     );
   }

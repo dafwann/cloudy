@@ -281,11 +281,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final air = report.air;
     final cat = air.category;
-    final subInfo = [
-      if (report.place.region != null && report.place.region!.isNotEmpty)
-        report.place.region!,
-      air.timeLabel,
-    ].join(' · ');
+    final hasRegion =
+        report.place.region != null && report.place.region!.isNotEmpty;
 
     const heroShadow = [
       Shadow(
@@ -313,8 +310,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w500,
+                  fontFamily: AppFonts.display,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: 0.1,
                   color: AppColors.white,
                   shadows: heroShadow,
@@ -323,16 +321,31 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 2),
+        if (hasRegion) ...[
+          const SizedBox(height: 1),
+          Text(
+            report.place.region!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 0.15,
+              color: AppColors.white.withValues(alpha: 0.92),
+              shadows: heroShadow,
+            ),
+          ),
+        ],
+        const SizedBox(height: 1),
         Text(
-          subInfo,
+          air.timeLabel,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: 12,
+            fontSize: 11.5,
             fontWeight: FontWeight.w400,
-            letterSpacing: 0.15,
-            color: AppColors.white.withValues(alpha: 0.90),
+            letterSpacing: 0.2,
+            color: AppColors.white.withValues(alpha: 0.85),
             shadows: heroShadow,
           ),
         ),
@@ -355,10 +368,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           Text(
                             '${air.aqi}',
                             style: TextStyle(
-                              fontSize: isCompact ? 62 : 76,
-                              fontWeight: FontWeight.w300,
-                              letterSpacing: -2.0,
-                              height: 0.96,
+                              fontFamily: AppFonts.number,
+                              fontSize: isCompact ? 68 : 82,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.5,
+                              height: 0.92,
                               color: AppColors.white,
                               shadows: heroShadow,
                             ),
@@ -387,7 +401,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(width: 8),
               MascotAwan(
-                size: isCompact ? 80 : 92,
+                size: isCompact ? 96 : 116,
                 mood: air.aqi > 100 ? 'mask' : 'happy',
               ),
             ],
