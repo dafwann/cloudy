@@ -24,11 +24,13 @@ class HomeScreen extends StatefulWidget {
     this.initialCity,
     required this.searchRequest,
     this.apiService,
+    this.onSearchSuccess,
   });
 
   final String? initialCity;
   final ValueNotifier<String?> searchRequest;
   final ApiService? apiService;
+  final VoidCallback? onSearchSuccess;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -106,6 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
           waktu: HistoryItem.formatWaktu(DateTime.now()),
         ),
       );
+      widget.onSearchSuccess?.call();
     } catch (_) {
       // Jika gagal, jangan simpan ke SharedPreferences maupun SQLite.
     }

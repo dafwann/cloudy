@@ -18,6 +18,7 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _index = 0;
   final ValueNotifier<String?> _searchRequest = ValueNotifier<String?>(null);
+  final ValueNotifier<int> _historyVersion = ValueNotifier<int>(0);
 
   @override
   void initState() {
@@ -31,10 +32,18 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  void _onTabSelected(int i) {
+    setState(() => _index = i);
+    if (i == 1) {
+      _historyVersion.value++;
+    }
+  }
+
   @override
   void dispose() {
     _searchRequest.removeListener(_onSearchRequested);
     _searchRequest.dispose();
+    _historyVersion.dispose();
     super.dispose();
   }
 
@@ -48,8 +57,12 @@ class _AppShellState extends State<AppShell> {
           HomeScreen(
             initialCity: widget.initialCity,
             searchRequest: _searchRequest,
+            onSearchSuccess: () => _historyVersion.value++,
           ),
-          RiwayatScreen(searchRequest: _searchRequest),
+          RiwayatScreen(
+            searchRequest: _searchRequest,
+            historyVersion: _historyVersion,
+          ),
           const TentangScreen(),
         ],
       ),
@@ -57,7 +70,7 @@ class _AppShellState extends State<AppShell> {
         top: false,
         child: AppBottomNav(
           index: _index,
-          onTap: (i) => setState(() => _index = i),
+          onTap: _onTabSelected,
         ),
       ),
     );
